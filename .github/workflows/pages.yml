@@ -1,23 +1,105 @@
-name: Verify and publish Pages
+name: Check and release the calculator
 
 'on':
-  push:
-    branches: [main]
   pull_request:
+    paths-ignore: ['docs/**', '**.md']
+  push:
+    tags: ['v*.*.*']
   workflow_dispatch:
     inputs:
-      publish:
-        description: Publish to GitHub Pages from the default branch
-        type: boolean
-        default: false
+      operation:
+        type: choice
+        description: Check only, or restore Pages from the selected release tag
+        options: [check, restore]
+        default: check
 
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.event_name == 'pull_request' && format('check-{0}', github.ref) || 'calculator-release' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  CHROME_CHANNEL: chromium
+
 jobs:
   verify:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      deploy: ${{ steps.plan.outputs.deploy }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - name: Require an exact release tag on the default branch
+        id: plan
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          DEPLOY_REQUESTED: ${{ github.event_name == 'push' || inputs.operation == 'restore' }}
+        run: |
+          if [ "$DEPLOY_REQUESTED" = "true" ]; then
+            test "$GITHUB_REF_TYPE" = tag
+            test "$GITHUB_REF_NAME" = "v$(node -p "require('./package.json').version")"
+            git merge-base --is-ancestor HEAD "origin/$DEFAULT_BRANCH"
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Check committed worker, core, shared native assets and deployment inventory
+        run: npm run verify
+      - name: Install browser test dependencies
+        if: github.event_name != 'pull_request'
+        run: |
+          npm ci --ignore-scripts --no-fund --no-audit
+          npx --no-install playwright install --with-deps chromium webkit
+      - name: Test offline restart, modes, repair, migration and upgrades
+        if: github.event_name != 'pull_request'
+        run: npm run test:gate
+      - name: Assemble versioned release and verify native/web parity
+        if: steps.plan.outputs.deploy == 'true'
+        run: npm run bundle -- --tag "$GITHUB_REF_NAME"
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'push' && steps.plan.outputs.deploy == 'true'
+        with:
+          name: web-release
+          path: build/release/
+          retention-days: 1
+          if-no-files-found: error
+          overwrite: true
+      - uses: actions/upload-pages-artifact@v4
+        if: steps.plan.outputs.deploy == 'true'
+        with:
+          path: dist
+          include-hidden-files: true
+          retention-days: 1
+
+  deploy:
+    needs: verify
+    if: github.ref_type == 'tag' && needs.verify.outputs.deploy == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    outputs:
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: pages
+
+  live:
+    needs: deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v6
         with:
@@ -26,31 +108,37 @@ jobs:
         with:
           node-version: 22
           package-manager-cache: false
-      - name: Check the committed worker, run unit tests and build
-        run: npm run verify
-      - name: Check the exact contents of dist
-        run: python3 tools/package.py --app-only
-      - uses: actions/upload-pages-artifact@v4
-        if: github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
-        with:
-          path: dist
-          include-hidden-files: true
+      - name: Test the actual HTTPS URL with clean Chrome and WebKit profiles
+        env:
+          SITE_URL: ${{ needs.deploy.outputs.url }}
+        run: |
+          case "$SITE_URL" in https://*) ;; *) exit 1 ;; esac
+          npm ci --ignore-scripts --no-fund --no-audit
+          npx --no-install playwright install --with-deps chromium webkit
+          for attempt in {1..18}; do
+            if curl -fsS --max-time 10 "${SITE_URL%/}/sw.js" | cmp -s - sw.js; then break; fi
+            sleep 5
+          done
+          npm run test:live -- "$SITE_URL" .
 
-  deploy:
-    if: github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
-    needs: verify
+  release:
+    needs: [verify, live]
+    if: github.event_name == 'push' && github.ref_type == 'tag'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 5
     permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    concurrency:
-      group: github-pages
-      cancel-in-progress: false
+      contents: write
     steps:
-      - name: Deploy the verified web app
-        id: deployment
-        uses: actions/deploy-pages@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: web-release
+          path: release
+      - name: Publish the tested ZIP, checksums and release manifest
+        working-directory: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha256sum --check SHA256SUMS.txt
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag \
+            --title "fx-991CW / fx-999CN CW II $GITHUB_REF_NAME" --notes-file notes.md \
+            "fx-999CN-CW-II-PWA-${GITHUB_REF_NAME}.zip" release.json SHA256SUMS.txt
