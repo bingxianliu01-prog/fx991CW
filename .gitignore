@@ -37,3 +37,18 @@ Thumbs.db
 .vscode/
 .idea/
 *.swp
+
+# Native builds, evidence and local provisioning
+*.apk
+*.aab
+*.exe
+*.dmg
+*.ipa
+*.app/
+*.p8
+*.provisionprofile
+*.xcuserstate
+xcuserdata/
+DerivedData/
+docs/evidence/
+release-assets/

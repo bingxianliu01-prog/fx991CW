@@ -2,7 +2,7 @@
 
 一个可以安装到手机和电脑的非官方科学计算器模拟器。两套面板共用变量、表格和计算记录。首次联网完成缓存后，关掉浏览器再断网启动也能继续计算。
 
-**v3.3.0** · [安装与按键](docs/INSTALL.md) · [发布到 GitHub Pages](docs/DEPLOYMENT.md) · [开发与测试](docs/DEVELOPMENT.md) · [测试结果](docs/TESTING.md) · [更新记录](CHANGELOG.md)
+**v3.4.0** · [安装与按键](docs/INSTALL.md) · [旧站数据迁移](docs/MIGRATION.md) · [发布与回滚](docs/DEPLOYMENT.md) · [开发与测试](docs/DEVELOPMENT.md) · [测试结果](docs/TESTING.md) · [更新记录](CHANGELOG.md)
 
 <p align="center">
   <img src="docs/images/home.png" alt="fx-999CN CW II 中文主屏幕" width="29%">
@@ -42,10 +42,12 @@ python3 -m http.server 8080 --bind 127.0.0.1 --directory dist
 
 ## 部署
 
-仓库的 GitHub Actions 在推送到 `main` 或提交拉取请求时执行检查。需要发布网站时，按[部署指南](docs/DEPLOYMENT.md)手动运行工作流并勾选发布选项。托管到其他静态站点时只需上传 `dist/` 里的文件。
+GitHub Pages 是首选网站，Netlify 保留为独立的备用站点。推送普通分支不会部署。正式标签触发双浏览器回归、Pages 发布和线上验收，全部通过后生成 GitHub Release。详见[部署、更新与回滚](docs/DEPLOYMENT.md)。
+
+Android、Windows、macOS 和 iOS 工程使用相同版本的计算核心。各端构建与正式分发状态见[客户端说明](CLIENTS.md)。下载前请核对 Release 中实际提供的附件，开发构建不等同于正式安装包。
 
 ## 范围与许可
 
 本项目用于学习和模拟计算器操作，与 CASIO 无官方关联。相关商标归其权利人所有。复杂求和可能超时，数值舍入和按键行为与实体机仍有差异，详见[已知限制](docs/TESTING.md)。
 
-[第三方许可与署名](LICENSES.txt)涵盖随应用分发的第三方组件和字体。本仓库暂未为其余代码指定统一的开源许可证。
+[素材与授权核对](docs/RIGHTS.md)列出了原始资源和第三方来源。[第三方许可与署名](LICENSES.txt)涵盖随应用分发的第三方组件和字体。本仓库暂未为其余代码指定统一的开源许可证。

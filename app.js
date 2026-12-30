@@ -7,7 +7,8 @@
   const dialog = $('manager');
   const menu = $('app-menu');
   const data = window.calculatorData;
-  const service = navigator.serviceWorker;
+  const client = window.cwClient;
+  const service = client ? null : navigator.serviceWorker;
   const supported = Boolean(service && isSecureContext && /^https?:$/.test(location.protocol));
   let offlineReady = false;
   let registration;
@@ -25,7 +26,7 @@
       /* Best effort only. */
     }
   }
-  if (installed) keepInstalledData();
+  if (installed && !client) keepInstalledData();
   let toastTimer;
   let lastCheck = Date.now();
   let checking = false;
@@ -45,7 +46,7 @@
   let localNumber;
   function simulatorNumber() {
     if (localNumber) return localNumber;
-    const key = 'fx991cw-device:' + new URL('./', location.href).pathname;
+    const key = 'fx991cw-device:' + (client?.storageRoot || new URL('./', location.href).pathname);
     try {
       const saved = localStorage.getItem(key);
       if (/^[0-9]{24}$/.test(saved)) return localNumber = { value: saved, temporary: false };
@@ -109,7 +110,12 @@
         ? '可离线使用'
         : '当前离线 · 可正常计算'
       : state;
-    $('installation').hidden = installed;
+    $('installation').hidden = installed || !!client;
+    if (client) {
+      $('connection').textContent = '内置离线版 · 可直接计算';
+      $('version').textContent = '客户端 v' + client.version;
+      $('check').hidden = true;
+    }
     $('layout-cn').setAttribute('aria-pressed', String(!data.international));
     $('layout-intl').setAttribute('aria-pressed', String(data.international));
     $('key-hint').textContent = data.international
@@ -181,23 +187,32 @@
 
   $('export').onclick = () => exportBackup('backup-status');
   $('save-first').onclick = () => exportBackup('save-feedback');
-  function exportBackup(target) {
+  async function exportBackup(target) {
     try {
-      const file = new Blob([data.backup()], { type: 'application/json' });
+      const backup = data.backup();
+      const name = (data.international ? 'fx-991CW-' : 'fx-999CN-CW-II-') + new Date().toISOString().slice(0, 19).replaceAll(':', '-') + '.json';
+      if (client) {
+        const saved = await client.save(name, backup);
+        message(target, saved === null ? '已取消导出。' : '已保存 JSON 备份。');
+        return;
+      }
+      const file = new Blob([backup], { type: 'application/json' });
       const link = document.createElement('a');
       link.href = URL.createObjectURL(file);
-      link.download = (data.international ? 'fx-991CW-' : 'fx-999CN-CW-II-') + new Date().toISOString().slice(0, 19).replaceAll(':', '-') + '.json';
+      link.download = name;
       document.body.append(link);
       link.click();
       link.remove();
       setTimeout(() => URL.revokeObjectURL(link.href), 60000);
       message(target, '已生成 JSON 备份。请在下载列表或“文件”中确认保存。');
     } catch {
-      message(target, '无法生成文件，请检查浏览器的下载权限。');
+      message(target, client ? '无法保存备份，请检查文件位置与可用空间。' : '无法生成文件，请检查浏览器的下载权限。');
     }
   }
   const input = $('backup-file');
+  let importSerial = 0;
   function cancelImport() {
+    importSerial++;
     pending = null;
     input.value = '';
     $('confirm').hidden = true;
@@ -205,15 +220,20 @@
   $('import').onclick = () => {
     cancelImport();
     message('backup-status', '');
-    input.click();
+    if (client) readBackup();
+    else input.click();
   };
-  input.onchange = async () => {
-    const file = input.files[0];
-    if (!file) return;
+  input.onchange = () => {
+    if (input.files[0]) readBackup(input.files[0]);
+  };
+  async function readBackup(file) {
+    const request = ++importSerial;
     try {
-      if (file.size > data.maxBytes) throw new Error();
-      const candidate = data.parse(await file.text());
-      if (input.files[0] !== file || !dialog.open) return;
+      if (file && file.size > data.maxBytes) throw new Error();
+      const text = file ? await file.text() : await client.open();
+      if (request !== importSerial || !dialog.open || text === null) return;
+      if (new Blob([text]).size > data.maxBytes) throw new Error();
+      const candidate = data.parse(text);
       pending = candidate;
       $('preview').textContent =
         '备份含 ' +
@@ -225,19 +245,27 @@
       $('confirm').hidden = false;
       $('cancel-import').focus();
     } catch {
+      if (request !== importSerial || !dialog.open) return;
       cancelImport();
       message(
         'backup-status',
         '无法导入。请选择本计算器的有效 JSON 备份（不超过 2 MB）。本机数据未变动。',
       );
     }
-  };
+  }
   $('cancel-import').onclick = cancelImport;
   $('restore').onclick = () => {
     if (!pending) return;
     if (data.restore(pending)) location.reload();
     else message('backup-status', '恢复失败，本机数据未变动。请检查存储空间或其他窗口。');
   };
+
+  // Packaged clients contain the complete local shell and update as a unit.
+  if (client) {
+    render();
+    message('update-status', '升级请先导出备份，再使用同一来源的新版安装包。');
+    return;
+  }
 
   window.addEventListener('beforeinstallprompt', (event) => {
     event.preventDefault();

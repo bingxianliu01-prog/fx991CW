@@ -1,7 +1,7 @@
 'use strict';
 /* Keep local data independent from the service worker and from other Pages projects. */
 window.createCalculatorStore = function ({ defaults, slots, parseDefinition, sheetBytes }) {
-  const key = 'fx991cw:' + new URL('./', location.href).pathname;
+  const key = 'fx991cw:' + (window.cwClient?.storageRoot || new URL('./', location.href).pathname);
   const format = 'fx-991cw';
   const schema = 1;
   const limit = 2 * 1024 * 1024;

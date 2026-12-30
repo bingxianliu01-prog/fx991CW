@@ -222,7 +222,7 @@ async function upgrade(page, site, base, engine) {
   await shots(page, engine + '-update');
   await Promise.all([page.waitForEvent('load'), page.click('#apply-update')]);
   await ready(page);
-  await message(page, 'version', '3.4.0-test');
+  await message(page, 'version', site.updateVersion);
   assert.equal(await page.locator('body').getAttribute('data-release'), 'next');
   assert.deepEqual(await snapshot(page), saved);
   const keys = await page.evaluate(() => caches.keys());
@@ -473,7 +473,8 @@ async function run(type) {
   }
 }
 
-(async () => {
+module.exports = { layout, inputAndBackup, ready, snapshot };
+if (require.main === module) (async () => {
   staticTests();
   const engines = process.argv[2] ? [{ chromium, webkit }[process.argv[2]]] : [chromium, webkit];
   for (const type of engines) {

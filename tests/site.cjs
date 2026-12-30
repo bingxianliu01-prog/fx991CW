@@ -30,7 +30,8 @@ function createSite({ directory = '.', hostedPage, previousPage, previousWorker,
     ),
     'app.js': Buffer.from(assets['app.js'].toString() + '\n// next release\n'),
   };
-  const update = compile((file) => next[file], '3.4.0-test');
+  const updateVersion = require('../package.json').version + '-next-test';
+  const update = compile((file) => next[file], updateVersion);
   next['sw.js'] = Buffer.from(update.worker);
   const versions = {
     original: assets,
@@ -76,6 +77,7 @@ function createSite({ directory = '.', hostedPage, previousPage, previousWorker,
     requests,
     current,
     update,
+    updateVersion,
     use(version) {
       active = versions[version];
     },

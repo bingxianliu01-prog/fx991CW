@@ -2,6 +2,8 @@
 
 [返回首页](../README.md) · [实测范围](TESTING.md) · [部署与更新](DEPLOYMENT.md)
 
+客户端共享相同的 `package.json` 和计算核心，详见[客户端构建](../CLIENTS.md)。
+
 ## 检查与预览
 
 在仓库根目录使用 Node.js 20 或更高版本，工作流使用 Node.js 22。构建和核心回归仅使用 Node.js 标准库。Python 3.9+ 可用于预览和打包。
@@ -18,7 +20,7 @@ python3 -m http.server 8080 --bind 127.0.0.1 --directory dist
 | `npm run check` | 比对版本、资源摘要和 `sw.js` 内的离线首页快照，不改文件 |
 | `npm run test:unit` | 运行精度、按键、存储、求和、舍入和数据模式回归 |
 | `npm run release` | 重新生成 `sw.js`，收集网站所需文件到 `dist/` |
-| `npm run verify` | 依次运行上面三步，在生成前发现遗忘更新的 Service Worker |
+| `npm run verify` | 先检查已提交的 Service Worker 和数学回归，再构建网页及原生共享资源并校验部署包 |
 | `python3 tools/package.py` | 检查发布目录后生成部署包、源码包和校验清单。加 `--app-only` 仅输出部署包 |
 
 ## 修改运行文件
@@ -36,12 +38,10 @@ python3 -m http.server 8080 --bind 127.0.0.1 --directory dist
 npm ci
 npx playwright install chromium webkit
 npm run verify
-npm test
-npm run test:330 -- dist
-npm run test:hosting -- dist
+npm run test:gate
 ```
 
-更多回归命令见 [package.json](../package.json)。`npm run test:parity -- dist <旧版解压目录>` 可检查旧版升级和存档迁移。`npm run test:install -- dist` 需要支持相关安装命令的桌面 Chrome，会在临时配置中安装、启动和卸载测试应用。
+`npm run test:gate` 在临时浏览器中测试断网、跨来源恢复和托管平台注入，会用本机随机端口模拟两个站点。`npm run test:live -- https://用户名.github.io/仓库名/ dist` 用实际网站替换本机站点，要求线上与本地版本完全相同。更多回归命令见 [package.json](../package.json)。`npm run test:parity -- dist <旧版解压目录>` 可检查旧版升级和存档迁移。`npm run test:install -- dist` 需要支持相关安装命令的桌面 Chrome，会在临时配置中安装、启动和卸载测试应用。
 
 ## 源码位置
 
@@ -53,4 +53,4 @@ npm run test:hosting -- dist
 | `manifest.webmanifest`、`sw.js` | 安装元数据、离线资源与缓存更新 |
 | `icons/`、`fonts/` | 图标和本地字体 |
 | `tests/`、`tools/` | 回归测试、打包、字体与图标生成 |
-| `.github/workflows/pages.yml` | 自动检查与手动发布 |
+| `.github/workflows/pages.yml` | 标签测试、Pages、正式网址验收及统一 Release |

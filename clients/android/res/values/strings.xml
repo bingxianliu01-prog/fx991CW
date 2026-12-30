@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">CW Calculator</string>
+    <string name="no_browser">This calculator needs a recent system WebView. Update WebView and reopen the app. No data has been deleted.</string>
+    <string name="startup_error">The offline calculator could not start. Check your system WebView version or reinstall the update without removing your data.</string>
+    <style name="AppTheme" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">#e2e3e3</item>
+        <item name="android:navigationBarColor">#e2e3e3</item>
+        <item name="android:statusBarColor">#e2e3e3</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+        <item name="android:forceDarkAllowed">false</item>
+    </style>
+</resources>

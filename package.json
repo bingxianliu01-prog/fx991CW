@@ -1,11 +1,15 @@
 {
   "name": "fx991cw-offline",
-  "version": "3.3.0",
+  "version": "3.4.0",
   "private": true,
   "description": "非官方 fx-999CN CW II / fx-991CW 科学计算器模拟器",
   "scripts": {
     "icons": "node tools/icons.cjs",
     "release": "node tools/release.cjs",
+    "clients": "node tools/clients.cjs",
+    "test:clients": "node tests/clients.cjs",
+    "test:all": "node tools/regress.cjs",
+    "package:clients": "python3 tools/package.py --clients",
     "test": "node tests/pwa.cjs",
     "test:parity": "node tests/parity.cjs",
     "test:accuracy": "node tests/accuracy.cjs",
@@ -21,7 +25,10 @@
     "test:310": "node tests/review310.cjs",
     "test:core": "node tests/core310.cjs && node tests/roots310.cjs && node tests/mem310.cjs && node tests/modes310.cjs",
     "test:unit": "npm run test:accuracy && npm run test:core && npm run test:math320 && npm run test:math330",
-    "verify": "npm run check && npm run test:unit && npm run release"
+    "verify": "npm run check && npm run test:unit && npm run clients -- web && python3 tools/package.py --app-only",
+    "test:gate": "npm test && npm run test:330 -- dist && npm run test:parity -- dist && npm run test:hosting -- dist && npm run test:live -- local dist local && npm run test:clients",
+    "test:live": "node tests/live.cjs",
+    "bundle": "python3 tools/release-bundle.py"
   },
   "devDependencies": {
     "playwright": "1.62.1"

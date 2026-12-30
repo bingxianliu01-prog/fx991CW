@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">CW 科学计算器</string>
+    <string name="no_browser">需要可用的系统 WebView 才能运行计算器。请更新系统 WebView 后重新打开应用。计算数据仍保留。</string>
+    <string name="startup_error">离线计算器启动失败。请检查系统 WebView 版本，或保留原有数据并重新安装更新包。</string>
+</resources>

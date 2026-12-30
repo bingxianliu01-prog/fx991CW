@@ -1,4 +1,4 @@
-"""Build ZIPs from a verified dist/ and optionally bundle the public repository files."""
+"""Build ZIPs from a verified dist/ and optionally bundle the source and reports."""
 import hashlib
 import json
 from pathlib import Path
@@ -46,13 +46,37 @@ if '--app-only' not in sys.argv:
     entries = [*runtime, Path('README.md'), Path('CHANGELOG.md'), Path('package.json'),
                Path('package-lock.json'), Path('.gitignore'), Path('.gitattributes'),
                Path('tests/baseline.json'), Path('tools/menu-han.json')]
-    for pattern in ['tools/*.cjs', 'tools/*.py', 'tests/*.cjs', 'docs/*.md',
+    for pattern in ['tools/*.cjs', 'tools/*.py', 'tests/*.cjs', 'tests/apple-native.js', 'docs/*.md',
                     'docs/images/*.png', '.github/workflows/*.yml', '.github/ISSUE_TEMPLATE/*.md']:
         entries.extend(p for p in Path('.').glob(pattern) if not p.name.startswith('.'))
     if any(p.is_symlink() for p in entries):
         raise ValueError('Links are not allowed in source archives')
+    entries.extend([Path('CLIENTS.md'), Path('DEVICE-CHECKLIST.md')])
+    extensions = {'.cjs', '.js', '.py', '.md', '.xml', '.java', '.swift', '.plist', '.xcconfig', '.pbxproj', '.nsi'}
+    for p in Path('clients').rglob('*'):
+        if p.suffix in extensions and p.is_file() and not p.is_symlink() and not any(
+            x.startswith('.') or x in {'node_modules','__pycache__','xcuserdata','build'} for x in p.parts):
+            entries.append(p)
     build(source, entries)
+    targets = [app, source]
+    if '--clients' in sys.argv:
+        targets.extend(out / ('fx-999CN-CW-II-' + name.format(v=version)) for name in [
+            'Android-v{v}-test.apk', 'macOS-universal-v{v}.dmg', 'Windows-x64-v{v}-Setup.exe',
+            'iOS-simulator-v{v}.zip', 'iOS-device-unsigned-v{v}.zip'])
+        root = Path('build/client-web')
+        embedded = {p.relative_to(root).as_posix():p.read_bytes() for p in root.rglob('*') if p.is_file()}
+        if not embedded or embedded.get('calculator.js') != Path('calculator.js').read_bytes():
+            raise ValueError('Stale client assets')
+        for package, prefix in [(targets[2], 'assets/'), (targets[5], 'Calculator.app/client-web/'),
+                                (targets[6], 'Calculator.app/client-web/')]:
+            with zipfile.ZipFile(package) as z:
+                if z.testzip() or any(z.read(prefix+f) != data for f,data in embedded.items()):
+                    raise ValueError(f'Asset mismatch in {package}')
+        # The native build scripts separately verify the DMG and NSIS payloads.
+        for package in targets:
+            if not package.is_file() or package.stat().st_size < 1024:
+                raise ValueError(f'Incomplete artifact: {package}')
     checksums = ''.join(hashlib.sha256(p.read_bytes()).hexdigest() + '  ' + p.name + '\n'
-                        for p in (app, source))
+                        for p in targets)
     (out / f'SHA256SUMS-v{version}.txt').write_text(checksums)
     print(checksums)
