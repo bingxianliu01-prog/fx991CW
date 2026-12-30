@@ -1,0 +1,10 @@
+# Service Worker hashes depend on the exact bytes of the web assets.
+* text=auto eol=lf
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.png binary
+*.jpg binary
+*.webp binary
+# Preserve the exact bundled license notices, including upstream spaces.
+LICENSES.txt whitespace=-blank-at-eol

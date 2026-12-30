@@ -1,0 +1,29 @@
+{
+  "name": "fx991cw-offline",
+  "version": "3.3.0",
+  "private": true,
+  "description": "非官方 fx-999CN CW II / fx-991CW 科学计算器模拟器",
+  "scripts": {
+    "icons": "node tools/icons.cjs",
+    "release": "node tools/release.cjs",
+    "test": "node tests/pwa.cjs",
+    "test:parity": "node tests/parity.cjs",
+    "test:accuracy": "node tests/accuracy.cjs",
+    "test:v2": "node tests/v2.cjs",
+    "check": "node tools/release.cjs --check",
+    "test:install": "node tests/install.cjs",
+    "test:hosting": "node tests/hosting.cjs",
+    "test:cn": "node tests/cn.cjs",
+    "test:330": "node tests/cw330.cjs",
+    "test:math330": "node tests/nested330.cjs && node tests/round330.cjs && node tests/keys330.cjs",
+    "test:320": "node tests/cw320.cjs",
+    "test:math320": "node tests/sum320.cjs && node tests/precision320.cjs && node tests/policy320.cjs",
+    "test:310": "node tests/review310.cjs",
+    "test:core": "node tests/core310.cjs && node tests/roots310.cjs && node tests/mem310.cjs && node tests/modes310.cjs",
+    "test:unit": "npm run test:accuracy && npm run test:core && npm run test:math320 && npm run test:math330",
+    "verify": "npm run check && npm run test:unit && npm run release"
+  },
+  "devDependencies": {
+    "playwright": "1.62.1"
+  }
+}

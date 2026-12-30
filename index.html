@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#e2e3e3" />
+    <meta name="description" content="非官方 fx-999CN CW II 科学计算器模拟器，可离线使用。" />
+    <meta name="application-name" content="fx-999CN CW II" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="fx-999CN CW II" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png" />
+    <link rel="apple-touch-icon" sizes="152x152" href="./icons/apple-touch-icon-152.png" />
+    <link rel="apple-touch-icon" sizes="167x167" href="./icons/apple-touch-icon-167.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
+    <title>fx-999CN CW II · 科学计算器模拟器</title>
+    <link rel="stylesheet" href="./calculator.css" />
+    <link rel="stylesheet" href="./app.css" />
+  </head>
+  <body>
+    <main aria-label="fx-999CN CW II 科学计算器模拟器">
+      <div id="frame">
+        <div id="shell">
+          <div id="face">
+            <header>
+              <div id="brand">CASIO</div>
+              <div id="model">fx-999CN CW II</div>
+              <div id="solar">
+                <button
+                  id="app-menu"
+                  aria-label="应用管理、安装与备份"
+                  aria-haspopup="dialog"
+                  title="应用管理、安装与备份"
+                >
+                  <svg width="38" height="14" viewBox="0 0 38 14" aria-hidden="true" fill="currentColor">
+                    <circle cx="5" cy="7" r="4" />
+                    <circle cx="19" cy="7" r="4" />
+                    <circle cx="33" cy="7" r="4" />
+                  </svg>
+                </button>
+              </div>
+            </header>
+            <section id="bezel">
+              <div id="glass">
+                <div id="screen" role="region" aria-label="LCD"></div>
+              </div>
+              <div id="classwiz">CLΛSSWIZ</div>
+            </section>
+            <svg id="cross" viewBox="0 0 240 220" aria-hidden="true">
+              <path
+                d="M92 35a28 28 0 0 1 56 0v34q0 15 14 15h45a27 27 0 0 1 0 54h-45q-14 0-14 15v34a28 28 0 0 1-56 0v-34q0-15-14-15H33a27 27 0 0 1 0-54h45q14 0 14-15Z"
+              />
+            </svg>
+            <div id="keys"></div>
+          </div>
+        </div>
+      </div>
+      <div id="announce" aria-live="polite" class="sr"></div>
+    </main>
+    <dialog id="manager" aria-labelledby="manager-title" lang="zh-CN">
+      <div class="bar">
+        <img src="./icons/apple-touch-icon.png" width="42" height="42" alt="" />
+        <div>
+          <h1 id="manager-title">fx-999CN CW II</h1>
+          <div id="connection" role="status">正在检查离线资源…</div>
+        </div>
+        <button id="close" aria-label="关闭" autofocus>
+          <svg
+            width="22"
+            height="22"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            aria-hidden="true"
+          >
+            <path d="M6 6l12 12M6 18L18 6" />
+          </svg>
+        </button>
+      </div>
+      <div class="panel">
+        <p id="save-warning" role="alert" hidden></p>
+        <section id="update" hidden>
+          <strong>新版本已就绪</strong>
+          <p>已保存的数据将保留。请先完成当前输入，重新加载会回到主菜单。</p>
+          <button class="primary" id="apply-update">更新并重新加载</button>
+        </section>
+        <section id="installation">
+          <button class="primary" id="install" hidden>安装 fx-999CN CW II</button>
+          <details id="guide">
+            <summary>安装到主屏幕或桌面</summary>
+            <p>请用系统浏览器打开 HTTPS 网址。安装后，从新图标联网打开一次，确认显示「可离线使用」。</p>
+            <p><b>iPhone / iPad</b>　Safari 分享 → 添加到主屏幕。如有「作为网页 App 打开」，请开启。</p>
+            <p>
+              <b>Android</b>　在 Chrome 菜单选择「安装并创建快捷方式」或「添加到主屏幕」，再选「安装」。
+            </p>
+            <p>
+              <b>macOS / Windows</b>　用 Chrome 或 Edge
+              的地址栏安装按钮。若默认在标签页打开，请在应用设置中选择「在窗口中打开」。Mac 也可在 Safari
+              选择「文件 → 添加到程序坞」。
+            </p>
+            <p>若新窗口的数据为空，可从原窗口导出备份，再到新窗口导入。</p>
+          </details>
+        </section>
+        <section aria-labelledby="layout-title">
+          <h2 id="layout-title">机型与按键</h2>
+          <div class="actions" id="layouts">
+            <button id="layout-cn" aria-pressed="true">999CN CW II</button>
+            <button id="layout-intl" aria-pressed="false">991CW 国际版</button>
+          </div>
+          <p id="key-hint"></p>
+          <button id="math-box">数学实验</button>
+          <details id="device-options">
+            <summary>国行存储方式 <span id="policy-label">保留数据</span></summary>
+            <div class="actions" id="policies" role="group" aria-label="国行存储方式">
+              <button id="policy-save" aria-pressed="true">保留数据</button>
+              <button id="policy-device" aria-pressed="false" aria-describedby="policy-info">模拟原机清除</button>
+            </div>
+            <p id="policy-info">模拟原机清除时，按 SHIFT 和 AC 关机会清除变量和 Ans，跨数学与线性输入切换会清除函数，切换频数会清除统计样本。每次清除前可备份或取消。退出应用和自动休眠都保留数据。</p>
+            <p>主屏幕按设置可查看本机的模拟器 ID。该编号仅用于区分本地存档环境，不随备份迁移。</p>
+          </details>
+        </section>
+        <section>
+          <h2>本机数据</h2>
+          <p id="data-summary"></p>
+          <div class="actions">
+            <button id="export">导出备份</button>
+            <button id="import">导入备份</button>
+          </div>
+          <input type="file" id="backup-file" accept=".json,application/json" hidden />
+          <div id="confirm" hidden>
+            <p id="preview"></p>
+            <div class="actions">
+              <button id="cancel-import">取消</button>
+              <button class="primary" id="restore">确认恢复</button>
+            </div>
+          </div>
+          <p id="backup-status" role="status" hidden></p>
+        </section>
+        <section>
+          <details id="records">
+            <summary>计算记录 <span id="count"></span></summary>
+            <p id="empty"></p>
+            <ol id="history"></ol>
+          </details>
+        </section>
+        <section class="version">
+          <span id="version">离线资源</span>
+          <button id="check">检查更新</button>
+        </section>
+        <p id="update-status" role="status" hidden></p>
+      </div>
+    </dialog>
+    <dialog id="reset-guard" aria-labelledby="reset-title" aria-describedby="reset-info">
+      <h2 id="reset-title">清除数据？</h2>
+      <p id="reset-info"></p>
+      <button id="save-first">先导出备份</button>
+      <p id="save-feedback" role="status" hidden></p>
+      <div class="actions">
+        <button id="keep-values" autofocus>取消</button>
+        <button id="clear-values">确认清除</button>
+      </div>
+    </dialog>
+    <div id="notice" role="status" hidden></div>
+    <script src="./data.js"></script>
+    <script src="./calculator.js"></script>
+    <script src="./app.js"></script>
+  </body>
+</html>

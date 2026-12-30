@@ -1,0 +1,39 @@
+# Dependencies, generated output and local test data
+node_modules/
+dist/
+packages/
+build/
+coverage/
+test-results/
+playwright-report/
+blob-report/
+__pycache__/
+*.py[cod]
+*.log
+*.zip
+
+# Calculator exports and local development credentials
+backups/
+fx-991CW-*.json
+fx-999CN-CW-II-*.json
+.env
+.env.*
+.npmrc
+.toolchains/
+.signing/
+*.pem
+*.key
+*.keystore
+*.jks
+*.p12
+*.pfx
+*.mobileprovision
+*.cer
+
+# Editors and desktop metadata
+.DS_Store
+._*
+Thumbs.db
+.vscode/
+.idea/
+*.swp

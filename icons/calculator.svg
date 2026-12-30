@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <title>fx-991CW</title>
+  <defs>
+    <linearGradient id="body" x1="0" y1="0" x2=".7" y2="1">
+      <stop stop-color="#494b50"/><stop offset=".45" stop-color="#292a2c"/><stop offset="1" stop-color="#171719"/>
+    </linearGradient>
+    <linearGradient id="lcd" x2=".2" y2="1">
+      <stop stop-color="#b1c6ba"/><stop offset=".18" stop-color="#d6e8dc"/><stop offset="1" stop-color="#b8d5c8"/>
+    </linearGradient>
+    <linearGradient id="rim" x2=".3" y2="1">
+      <stop stop-color="#111113"/><stop offset=".6" stop-color="#222326"/><stop offset="1" stop-color="#525255"/>
+    </linearGradient>
+    <radialGradient id="graphite" cx=".38" cy=".18" r=".86">
+      <stop stop-color="#64666a"/><stop offset="1" stop-color="#38393d"/>
+    </radialGradient>
+    <radialGradient id="gold" cx=".33" cy=".18" r=".93">
+      <stop stop-color="#fff0bd"/><stop offset=".72" stop-color="#e4be76"/><stop offset="1" stop-color="#bb904e"/>
+    </radialGradient>
+    <g id="button">
+      <circle cy="5" r="58" fill="#101012"/>
+      <circle r="56" fill="#0b0c0e"/>
+      <circle r="51" fill="#88898a"/>
+      <circle cy="2" r="50" fill="url(#graphite)"/>
+      <path d="M-30-38Q0-59 30-38" stroke="#fff" stroke-opacity=".32" stroke-width="3" fill="none"/>
+    </g>
+  </defs>
+  <rect width="512" height="512" fill="url(#body)"/>
+  <g id="face">
+    <rect x="45" y="72" width="422" height="219" rx="42" fill="url(#rim)"/>
+    <rect x="50" y="77" width="412" height="208" rx="38" fill="#1c1d20"/>
+    <rect x="60" y="87" width="392" height="188" rx="30" fill="#0e1111"/>
+    <rect x="66" y="94" width="380" height="176" rx="24" fill="url(#lcd)"/>
+    <path d="M139 187l25-7 25 54 36-105h145" stroke="#152522" stroke-width="20" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+    <path d="M254 171q29-25 43 6l14 36q7 14 21-1M255 216q17 24 42-19l15-21q13-18 27-6" stroke="#152522" stroke-width="16" stroke-linecap="round" fill="none"/>
+    <use href="#button" x="117" y="370"/>
+    <use href="#button" x="256" y="370"/>
+    <use href="#button" x="395" y="370"/>
+    <circle cx="395" cy="370" r="51" fill="#ffedbe"/>
+    <circle cx="395" cy="372" r="50" fill="url(#gold)"/>
+    <path d="M95 372h44m-22-22v44m117-22h44" stroke="#f2f3f1" stroke-width="13" stroke-linecap="round"/>
+    <path d="M373 360h44m-44 24h44" stroke="#35291d" stroke-width="13" stroke-linecap="round"/>
+  </g>
+</svg>
